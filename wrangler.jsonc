@@ -1,5 +1,5 @@
 {
-  "name": "7ilmy-cloudflare",
+  "name": "7ilmystylist",
   "workers_dev": true,
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
@@ -8,4 +8,3 @@
   "keep_vars": true,
   "vars": { "SUPABASE_URL": "https://noclhmgowgmvewwxnovh.supabase.co" }
 }
- 

@@ -4,7 +4,7 @@ export const metadata = { title: "7ILMY Hair Stylist", description: "احجز م
 export default function Layout({ children }) {
   return (
     <html lang="ar-EG" dir="rtl">
-      <head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&display=swap" /></head>
+      <head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&family=Reem+Kufi:wght@700&display=swap" /></head>
       <body className="font-sans antialiased">{children}</body>
     </html>
   );

@@ -79,6 +79,13 @@ export default function Page() {
           </div>
         </div>
       )}
+      <section className="mt-10 border-t border-line pt-8 text-center">
+        <h2 className="text-xl font-extrabold">تواصل معانا</h2>
+        <a href="https://wa.me/201554538770" target="_blank" rel="noreferrer" aria-label="WhatsApp" className="mt-4 inline-flex flex-col items-center gap-2">
+          <span className="silver block h-16 w-16 [mask:url(/whatsapp.svg)_center/contain_no-repeat]" />
+          <span dir="ltr" className="text-muted">01554538770</span>
+        </a>
+      </section>
       {open && pick && <Book type={type} index={list.indexOf(pick)} service={pick} beard={extra > 0} total={total} onClose={() => setOpen(false)} />}
     </main>
   );
