@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
-import { home, instapay } from "../lib/data";
+import { home, instapay, rules } from "../lib/data";
 const input = "w-full rounded-xl border border-line bg-black p-3";
+const clock = (t) => { const [h, m] = t.split(":"); return `${h % 12 || 12}:${m} ${h < 12 ? "ص" : "م"}`; };
 
 export default function Book({ type, index, service, beard, total, onClose }) {
   const [area, setArea] = useState("");
@@ -11,13 +12,16 @@ export default function Book({ type, index, service, beard, total, onClose }) {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const sum = total + (area.includes("+200") ? 200 : 0);
+  const [error, setError] = useState("");
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Cairo" });
+  const days = Array.from({ length: 30 }, (_, i) => new Date(Date.parse(today) + i * 86400000))
+    .filter((d) => d.getUTCDay() !== rules.closedDay);
 
   async function load(d) {
-    setDate(d); setTime(""); setSlots(null);
-    if (!d) return;
-    const r = await fetch(`/api/slots?date=${d}&type=${type}&index=${index}`);
-    if (r.ok) setSlots(await r.json()); else setMsg("مش قادرين نجيب المواعيد دلوقتي");
+    setDate(d); setTime(""); setSlots(null); setError(""); setMsg("");
+    const r = await fetch(`/api/slots?date=${d}&type=${type}&index=${index}`).catch(() => null);
+    const j = await r?.json().catch(() => null);
+    if (r?.ok) setSlots(j); else setError(`مش قادرين نجيب المواعيد (${j?.error || r?.status || "network"})`);
   }
   async function send(e) {
     e.preventDefault();
@@ -46,9 +50,18 @@ export default function Book({ type, index, service, beard, total, onClose }) {
           <textarea name="address" required placeholder="العنوان بالتفصيل" className={input} />
           <input name="maps" type="url" placeholder="لينك Google Maps (اختياري)" className={input} />
         </>}
-        <label className="block">اليوم<input type="date" required min={today} value={date} onChange={(e) => load(e.target.value)} className={input} /></label>
-        <div className="grid grid-cols-4 gap-2">
-          {slots?.map((t) => <button type="button" key={t} onClick={() => setTime(t)} className={`rounded-lg border border-line py-2 ${time === t ? "silver" : ""}`}>{t}</button>)}
+        <p>اختار اليوم</p>
+        <div className="flex gap-2 overflow-x-auto pb-2">
+          {days.map((d) => { const v = d.toISOString().slice(0, 10); return (
+            <button type="button" key={v} aria-pressed={date === v} onClick={() => load(v)} className={`shrink-0 rounded-xl border border-line px-4 py-2 text-sm ${date === v ? "silver font-extrabold" : ""}`}>
+              {d.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", timeZone: "UTC" })}<br />{d.getUTCDate()}/{d.getUTCMonth() + 1}
+            </button>); })}
+        </div>
+        {date && <p>اختار الساعة</p>}
+        {date && !slots && !error && <p className="text-muted">بنجيب المواعيد...</p>}
+        {error && <p role="alert">{error} <button type="button" onClick={() => load(date)} className="underline">جرب تاني</button></p>}
+        <div className="grid grid-cols-3 gap-2">
+          {slots?.map((t) => <button type="button" key={t} aria-pressed={time === t} onClick={() => { setTime(t); setMsg(""); }} className={`rounded-lg border border-line py-2 ${time === t ? "silver font-extrabold" : ""}`}>{clock(t)}</button>)}
         </div>
         {slots?.length === 0 && <p className="text-muted">مفيش مواعيد فاضية في اليوم ده، جرب يوم تاني</p>}
         <div className="rounded-2xl border border-line p-4 text-center">
